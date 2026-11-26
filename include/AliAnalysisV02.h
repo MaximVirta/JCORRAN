@@ -43,6 +43,8 @@ class AliAnalysisV02 {
   /// General setters/getters.
   void SetInputList(TClonesArray *inputarray) {fInputList = inputarray;}
   void SetUseFlowWeights(bool useFlowWeights) {fUseMultiplicityFlowWeights = useFlowWeights;}
+  void SetUseMultiplicityFracWeights(bool useFracWeights) {fUseMultiplicityFracWeights = useFracWeights;}
+  void SetNormalizeByCharged(bool normalizeByCharged) {fNormalizeByCharged = normalizeByCharged;}
   TClonesArray *GetInputList() const {return fInputList;}
   TList* GetMainList() const{return fHistList;}
   void SetDebugLevel(Int_t debuglevel) {
@@ -71,14 +73,38 @@ class AliAnalysisV02 {
   bool fUseMultiplicityFlowWeights;
   Float_t fptSubMin;
   Float_t fptSubMax;
+  bool fUseMultiplicityFracWeights; // Weight pT fractions by subevent multiplicity.
+  bool fNormalizeByCharged;         // Normalize species pT fractions by charged yield.
   const static Int_t nPtBins = 26;
   const static Int_t nHistCent = 10;
   const static Int_t nSpecies = 4;
   Double_t fPtBins[nPtBins+1];
 
-  TProfile2D *fV02Profile[nSpecies];
-  TProfile2D *fPtNchProfile[nSpecies];
-  TProfile *fV22Profile[nSpecies];
+  // Differential profiles, analysis/{charged,pion,kaon,proton} in flowGfwV02.
+  // x: centrality bin, y: pT. The O2 bootstrap axis is not used.
+  TProfile2D *fV0AB[nSpecies];
+  TProfile2D *fV0BA[nSpecies];
+  TProfile2D *fNchA[nSpecies];
+  TProfile2D *fNchB[nSpecies];
+  TProfile2D *fNchA2pc[nSpecies];
+  TProfile2D *fNchB2pc[nSpecies];
+  TProfile2D *fV22npt[nSpecies];
+  TProfile2D *fNchC[nSpecies];
+  TProfile2D *fNchC3pc[nSpecies];
+
+  // Integrated profiles, analysis/charged only.
+  TProfile *fV22pt;
+  TProfile *fPtA;
+  TProfile *fPtB;
+  TProfile *fPtAB;
+  TProfile *fPtC;
+  TProfile *fV22;
+  TProfile *fV24;
+  TProfile *fPtA2pc;
+  TProfile *fPtB2pc;
+  TProfile *fPtC3pc;
+  TProfile *fV223pc;
+  TProfile *fV224pc;
 
 
 
