@@ -22,6 +22,12 @@ using std::endl;
 
 #define Fatal(d, s) printf("***  FATAL: %s: %s\n",d,s)
 
+// Matches AliJFFlucAnalysisReduced::CentBin_PbPb_default, the GetBin default.
+static std::vector<double> DefaultCentralityEdges()
+{
+  return {0., 1., 2., 5., 10., 20., 30., 40., 50., 60.};
+}
+
 //ClassImp(AliAnalysisV02)
 
 // ------------------------------------------------------------------------- //
@@ -38,6 +44,7 @@ AliAnalysisV02::AliAnalysisV02():
 // Dummy constructor of the class.
   printf("AliAnalysisV02::AliAnalysisV02()\n");
   this->InitializeArrays();
+  SetCentralityBinning(DefaultCentralityEdges());
 }
 
 // ------------------------------------------------------------------------- //
@@ -61,6 +68,7 @@ AliAnalysisV02::AliAnalysisV02(const char *name):
 
   // Initialize all arrays within the data members.
   InitializeArrays();
+  SetCentralityBinning(DefaultCentralityEdges());
 
   //DefineOutput(1, TList::Class());
 }
@@ -106,6 +114,7 @@ void AliAnalysisV02::InitializeArrays() {
 }
 
 void AliAnalysisV02::BookAndNestAllLists() {
+  const Int_t nHistCent = static_cast<Int_t>(fCentEdges.size()) - 1;
   // analysis/{charged,pion,kaon,proton}/* from flowGfwV02.
   // Differential profiles keep this class's (centrality, pT) axes.
   const char *speciesNames[nSpecies] = {"charged", "pion", "kaon", "proton"};
@@ -170,6 +179,7 @@ Int_t AliAnalysisV02::getPIDIndex(AliJBaseTrack *aTrack) {
 // ------------------------------------------------------------------------- //
 void AliAnalysisV02::UserExec(Option_t *option) {
   Int_t centralityBin = SelectCentrality(fCentrality);
+  if (centralityBin < 0) return;
   const Float_t centX = (Float_t)centralityBin + 0.5;
 
   TH1F *hPtMid[nSpecies];
@@ -333,19 +343,31 @@ void AliAnalysisV02::Terminate(Option_t *option)
 
 
 // ------------------------------------------------------------------------- //
+void AliAnalysisV02::SetCentralityBinning(const std::vector<double> &edges)
+{
+  if (fV22) {
+    printf("AliAnalysisV02::SetCentralityBinning: histograms are already booked\n");
+    return;
+  }
+  if (edges.size() < 2) {
+    printf("AliAnalysisV02::SetCentralityBinning: need at least two edges\n");
+    return;
+  }
+  for (size_t i = 1; i < edges.size(); ++i) {
+    if (!(edges[i] > edges[i - 1])) {
+      printf("AliAnalysisV02::SetCentralityBinning: edges must increase\n");
+      return;
+    }
+  }
+  fCentEdges = edges;
+}
+
 Int_t AliAnalysisV02::SelectCentrality(Double_t centValue)
 {
 // Get the centrality bin corresponding to the given centrality value.
-  Float_t centralityArray[10] = {0., 5., 10., 20., 30., 40., 50., 60., 70., 80.};
-  // Float_t centralityArray[12] = {0., 2., 5., 10., 15., 20., 25., 30., 35., 40., 45., 50.};
-  for (Int_t iCent = 0; iCent < nHistCent; iCent++)
-  {
-    if (centralityArray[iCent] < 0) {return -1;}
-    if (centValue >= centralityArray[iCent]) {continue;}
-    else {return iCent-1;}
+  for (size_t iCent = 1; iCent < fCentEdges.size(); ++iCent) {
+    if (centValue > fCentEdges[iCent - 1] && centValue <= fCentEdges[iCent])
+      return static_cast<Int_t>(iCent - 1);
   }
-
-  // We went through all centrality edges without returning. This means that the measured value
-  // is bigger than the maximum centrality we want for our analysis.
   return -1;
 }

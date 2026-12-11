@@ -22,6 +22,7 @@
 #include "TClonesArray.h"
 
 #include <memory>
+#include <vector>
 
 class TClonesArray;
 class AliAnalysisSPCRun2 {
@@ -60,6 +61,10 @@ class AliAnalysisSPCRun2 {
   /// Centrality-related methods.
   void SetEventCentrality(Double_t cent) {fCentrality = cent;}
   Int_t SelectCentrality(Double_t centValue);
+  // Edges are the GetBin boundaries, including the upper edge of the last bin.
+  // At most 17 edges (16 bins). Call this before UserCreateOutputObjects.
+  // The default is CentBin_PbPb_default.
+  void SetCentralityBinning(const std::vector<double> &edges);
   void SetCentrality(Float_t cen0, Float_t cen1, Float_t cen2, Float_t cen3, Float_t cen4,
       Float_t cen5, Float_t cen6, Float_t cen7, Float_t cen8, Float_t cen9, Float_t cen10,
       Float_t cen11, Float_t cen12, Float_t cen13, Float_t cen14, Float_t cen15, Float_t cen16) {

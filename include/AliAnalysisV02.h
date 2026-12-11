@@ -54,6 +54,9 @@ class AliAnalysisV02 {
 
   /// Centrality-related methods.
   void SetEventCentrality(Double_t cent) {fCentrality = cent;}
+  // Edges are the GetBin boundaries, including the upper edge of the last bin.
+  // Call this before UserCreateOutputObjects. The default is CentBin_PbPb_default.
+  void SetCentralityBinning(const std::vector<double> &edges);
   Int_t SelectCentrality(Double_t centValue);
   void SetPtSubRange(Float_t ptSubMin, Float_t ptSubMax) {
     fptSubMin = ptSubMin;
@@ -69,6 +72,7 @@ class AliAnalysisV02 {
   Int_t fDebugLevel;                // Verbosity of the class in the terminal.
 
   Double_t fCentrality;             // Centrality of the current event.
+  std::vector<double> fCentEdges;   // Bin edges, including the upper edge of the last bin.
 
   bool fUseMultiplicityFlowWeights;
   Float_t fptSubMin;
@@ -76,7 +80,6 @@ class AliAnalysisV02 {
   bool fUseMultiplicityFracWeights; // Weight pT fractions by subevent multiplicity.
   bool fNormalizeByCharged;         // Normalize species pT fractions by charged yield.
   const static Int_t nPtBins = 26;
-  const static Int_t nHistCent = 10;
   const static Int_t nSpecies = 4;
   Double_t fPtBins[nPtBins+1];
 

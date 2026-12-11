@@ -456,7 +456,7 @@ TComplex AliJFFlucAnalysisReduced::Four( int n1, int n2, int n3, int n4){
 //__________________________________________________________________________
 int AliJFFlucAnalysisReduced::GetBin(Double_t fq, BINNING _binning){
 	for(UInt_t iMbin = 0; iMbin < NBin[_binning]; iMbin++){
-		if(fq >= pBin[_binning][iMbin][0] && fq < pBin[_binning][iMbin][1])
+		if(fq > pBin[_binning][iMbin][0] && fq <= pBin[_binning][iMbin][1])
 			return iMbin;
 	}
 	return -1;

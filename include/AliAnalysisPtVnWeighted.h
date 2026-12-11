@@ -52,6 +52,9 @@ class AliAnalysisPtVnWeighted {
 
   /// Centrality-related methods.
   void SetEventCentrality(Double_t cent) {fCentrality = cent;}
+  // Edges are the GetBin boundaries, including the upper edge of the last bin.
+  // Call this before UserCreateOutputObjects. The default is CentBin_PbPb_default.
+  void SetCentralityBinning(const std::vector<double> &edges);
   Int_t SelectCentrality(Double_t centValue);
   void SetPtSubRange(Float_t ptSubMin, Float_t ptSubMax) {
     fptSubMin = ptSubMin;
@@ -69,8 +72,10 @@ class AliAnalysisPtVnWeighted {
   Double_t fCentrality;             // Centrality of the current event.
 
   Int_t fCentralityBins;            //! Number of centrality bins (Size(array)-1).
+  std::vector<double> fCentEdges;   // Bin edges, including the upper edge of the last bin.
   Float_t fptSubMin;
   Float_t fptSubMax;
+  Float_t fDeltaptSub;
 
   // The suffix is the event weight. C is the mid-rapidity subevent, |eta| < 0.4.
   //   unw    = 1, one profile per observable
@@ -165,7 +170,6 @@ class AliAnalysisPtVnWeighted {
     kNCorr
   };
   const static Int_t nCorr = kNCorr;
-  const static Int_t nHistCent = 12;
 
   TProfile *corrProfiles[nCorr];
 

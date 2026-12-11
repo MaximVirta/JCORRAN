@@ -906,7 +906,7 @@ int AliJFFlucAnalysisTProfile::GetMultiplicityBin(Double_t fMult, BINNING _binni
 
 int AliJFFlucAnalysisTProfile::GetBin(Double_t fq, BINNING _binning){
 	for(UInt_t iMbin = 0; iMbin < NBin[_binning]; iMbin++){
-		if(fq >= pBin[_binning][iMbin][0] && fq < pBin[_binning][iMbin][1])
+		if(fq > pBin[_binning][iMbin][0] && fq <= pBin[_binning][iMbin][1])
 			return iMbin;
 	}
 	return -1;

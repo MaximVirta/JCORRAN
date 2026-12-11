@@ -23,6 +23,12 @@ using std::endl;
 
 #define Fatal(d, s) printf("***  FATAL: %s: %s\n",d,s)
 
+// Matches AliJFFlucAnalysisReduced::CentBin_PbPb_default, the GetBin default.
+static std::vector<double> DefaultCentralityEdges()
+{
+  return {0., 1., 2., 5., 10., 20., 30., 40., 50., 60.};
+}
+
 //ClassImp(AliAnalysisPtVnWeighted)
 
 // ------------------------------------------------------------------------- //
@@ -31,12 +37,13 @@ AliAnalysisPtVnWeighted::AliAnalysisPtVnWeighted():
   fHistList(NULL),
   fDebugLevel(0),
   fCentrality(0.),
-  fptSubMax(0.8), fptSubMin(0.4),
+  fptSubMax(0.8), fptSubMin(0.4), fDeltaptSub(0.0),
   fCentralityBins(16)
 {
 // Dummy constructor of the class.
   printf("AliAnalysisPtVnWeighted::AliAnalysisPtVnWeighted()\n");
   this->InitializeArrays();
+  SetCentralityBinning(DefaultCentralityEdges());
 }
 
 // ------------------------------------------------------------------------- //
@@ -45,7 +52,7 @@ AliAnalysisPtVnWeighted::AliAnalysisPtVnWeighted(const char *name):
   fHistList(NULL),
   fDebugLevel(0),
   fCentrality(0.),
-  fptSubMax(0.8), fptSubMin(0.4),
+  fptSubMax(0.8), fptSubMin(0.4), fDeltaptSub(0.0),
   fCentralityBins(9)
 {
 // Constructor of the class.
@@ -58,6 +65,7 @@ AliAnalysisPtVnWeighted::AliAnalysisPtVnWeighted(const char *name):
 
   // Initialize all arrays within the data members.
   InitializeArrays();
+  SetCentralityBinning(DefaultCentralityEdges());
 
   //DefineOutput(1, TList::Class());
 }
@@ -79,6 +87,7 @@ void AliAnalysisPtVnWeighted::InitializeArrays() {
 }
 
 void AliAnalysisPtVnWeighted::BookAndNestAllLists() {
+  const Int_t nHistCent = fCentralityBins;
   for (int i = 0; i < nCorr; ++i) {
     corrProfiles[i] = new TProfile(Form("profile_%s", corrlistnames[i].Data()), corrlistnames[i].Data(),
       nHistCent, 0, float(nHistCent), "e");
@@ -102,6 +111,7 @@ void AliAnalysisPtVnWeighted::WriteLists(TString name) {
 // ------------------------------------------------------------------------- //
 void AliAnalysisPtVnWeighted::UserExec(Option_t *option) {
   Int_t centralityBin = SelectCentrality(fCentrality);
+  if (centralityBin < 0) return;
 
   Int_t nTracks = fInputList->GetEntriesFast();
 
@@ -131,7 +141,7 @@ void AliAnalysisPtVnWeighted::UserExec(Option_t *option) {
     iPt = aTrack->Pt();
     iEta = aTrack->Eta();
 
-    if(-fptSubMax < iEta && iEta < -fptSubMin){
+    if(-fptSubMax < iEta && iEta < -(fptSubMin + fDeltaptSub)){
       psubA[0] += 1;
       psubA[1] += iPt;
       psubA[2] += iPt*iPt;
@@ -142,7 +152,7 @@ void AliAnalysisPtVnWeighted::UserExec(Option_t *option) {
       Q3A += TComplex(TMath::Cos(3.*iPhi), TMath::Sin(3.*iPhi));
       Q6A += TComplex(TMath::Cos(6.*iPhi), TMath::Sin(6.*iPhi));
     }
-    if(fptSubMin < iEta && iEta < fptSubMax){
+    if((fptSubMin + fDeltaptSub) < iEta && iEta < fptSubMax){
       psubB[0] += 1;
       psubB[1] += iPt;
       psubB[2] += iPt*iPt;
@@ -158,19 +168,19 @@ void AliAnalysisPtVnWeighted::UserExec(Option_t *option) {
       psubMid[1] += iPt;
       psubMid[2] += iPt*iPt;
     }
-    if(-fptSubMax < iEta && iEta < -fptSubMin){
+    if(-fptSubMax < iEta && iEta < -(fptSubMin + fDeltaptSub)){
       Qneg[0] += 1;
       Qneg[1] += {TMath::Cos(-2.*iPhi),TMath::Sin(-2.*iPhi)};
     }
-    if(fptSubMin < iEta && iEta < fptSubMax){
+    if((fptSubMin + fDeltaptSub) < iEta && iEta < fptSubMax){
       Qpos[0] += 1;
       Qpos[1] += {TMath::Cos(2.*iPhi),TMath::Sin(2.*iPhi)};
     }
-    if(-fptSubMax < iEta && iEta < -fptSubMin){
+    if(-fptSubMax < iEta && iEta < -(fptSubMin + fDeltaptSub)){
       Q3neg[0] += 1;
       Q3neg[1] += {TMath::Cos(-3.*iPhi),TMath::Sin(-3.*iPhi)};
     }
-    if(fptSubMin < iEta && iEta < fptSubMax){
+    if((fptSubMin + fDeltaptSub) < iEta && iEta < fptSubMax){
       Q3pos[0] += 1;
       Q3pos[1] += {TMath::Cos(3.*iPhi),TMath::Sin(3.*iPhi)};
     }
@@ -368,19 +378,32 @@ void AliAnalysisPtVnWeighted::Terminate(Option_t *option)
 
 
 // ------------------------------------------------------------------------- //
+void AliAnalysisPtVnWeighted::SetCentralityBinning(const std::vector<double> &edges)
+{
+  if (corrProfiles[0]) {
+    printf("AliAnalysisPtVnWeighted::SetCentralityBinning: histograms are already booked\n");
+    return;
+  }
+  if (edges.size() < 2) {
+    printf("AliAnalysisPtVnWeighted::SetCentralityBinning: need at least two edges\n");
+    return;
+  }
+  for (size_t i = 1; i < edges.size(); ++i) {
+    if (!(edges[i] > edges[i - 1])) {
+      printf("AliAnalysisPtVnWeighted::SetCentralityBinning: edges must increase\n");
+      return;
+    }
+  }
+  fCentEdges = edges;
+  fCentralityBins = static_cast<Int_t>(edges.size()) - 1;
+}
+
 Int_t AliAnalysisPtVnWeighted::SelectCentrality(Double_t centValue)
 {
 // Get the centrality bin corresponding to the given centrality value.
-  // Float_t centralityArray[10] = {0., 5., 10., 20., 30., 40., 50., 60., 70., 80.};
-  Float_t centralityArray[12] = {0., 2., 5., 10., 15., 20., 25., 30., 35., 40., 45., 50.};
-  for (Int_t iCent = 0; iCent < nHistCent; iCent++)
-  {
-    if (centralityArray[iCent] < 0) {return -1;}
-    if (centValue >= centralityArray[iCent]) {continue;}
-    else {return iCent-1;}
+  for (size_t iCent = 1; iCent < fCentEdges.size(); ++iCent) {
+    if (centValue > fCentEdges[iCent - 1] && centValue <= fCentEdges[iCent])
+      return static_cast<Int_t>(iCent - 1);
   }
-
-  // We went through all centrality edges without returning. This means that the measured value
-  // is bigger than the maximum centrality we want for our analysis.
   return -1;
 }
