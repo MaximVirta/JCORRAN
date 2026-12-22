@@ -49,7 +49,8 @@ public:
 		BINNING_CENT_PbPb,
 		BINNING_CENT_OO,
 		BINNING_MULT_PbPb_1,
-		BINNING_MULT_pPb_1
+		BINNING_MULT_pPb_1,
+		BINNING_CENT_UU
 	};
 	void SetBinning(BINNING _binning){
 		binning = _binning;
@@ -63,10 +64,11 @@ public:
 
 	static Double_t CentBin_PbPb_default[][2];
 	static Double_t CentBin_OO_central[][2];
+	static Double_t CentBin_UU_central[][2];
 	static Double_t MultBin_PbPb_1[][2];
 	static Double_t MultBin_pPb_1[][2];
-	static Double_t (*pBin[4])[2];
-	static UInt_t NBin[4];
+	static Double_t (*pBin[5])[2];
+	static UInt_t NBin[5];
 
 	static int GetBin(Double_t, BINNING);
 

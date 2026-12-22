@@ -9,6 +9,11 @@
 
 namespace {
 inline bool IsFinite(double x) { return std::isfinite(x); }
+inline bool IsCentralityBinning(AliJFFlucAnalysisReduced::BINNING b) {
+	return b == AliJFFlucAnalysisReduced::BINNING_CENT_PbPb
+		|| b == AliJFFlucAnalysisReduced::BINNING_CENT_OO
+		|| b == AliJFFlucAnalysisReduced::BINNING_CENT_UU;
+}
 }
 
 //ClassImp(AliJFFlucAnalysisReduced)
@@ -89,14 +94,17 @@ AliJFFlucAnalysisReduced::AliJFFlucAnalysisReduced(const char *name) :
 
 Double_t AliJFFlucAnalysisReduced::CentBin_PbPb_default[][2] = {{0,1},{1,2},{2,5},{5,10},{10,20},{20,30},{30,40},{40,50},{50,60}};
 Double_t AliJFFlucAnalysisReduced::CentBin_OO_central[][2] = {{0,1},{1,2},{2,5},{5,10},{10,15},{15,20},{20,25},{25,30},{30,35},{35,40},{40,45},{45,50}};
+// 1% bins through 10%, then the same coarser bins written by sort_oneParam.py.
+Double_t AliJFFlucAnalysisReduced::CentBin_UU_central[][2] = {{0,1},{1,2},{2,3},{3,4},{4,5},{5,6},{6,7},{7,8},{8,9},{9,10},{10,15},{15,20},{20,25},{25,30},{30,35},{35,40},{40,45},{45,50},{50,60},{60,70},{70,80},{80,90},{90,100}};
 Double_t AliJFFlucAnalysisReduced::MultBin_PbPb_1[][2] = {{25.245,25.611},{31.555,31.982},{37.898,38.387},{44.251,44.803},{50.584,51.198},{56.942,57.62},{66.341,67.113},{79.03,79.93},{91.764,92.792},{104.431,105.587},{117.103,118.387},{136.063,137.541},{161.3,163.033},{186.707,188.698},{212.126,214.374},{281.085,284.042},{344.727,348.332},{408.197,412.447},{471.798,476.696},{535.041,540.583},{598.475,604.663},{662.018,668.854},{725.484,732.967},{788.636,796.763},{852.345,861.121},{915.632,925.054},{979.134,989.204},{1042.376,1053.091},{1105.751,1117.114},{1169.205,1181.215},{1232.423,1245.079},{1295.89,1309.194},{1359.578,1373.533},{1422.675,1437.274},{1485.99,1501.236},{1549.608,1565.503},{1612.809,1629.351},{1676.158,1693.347},{1739.647,1757.486},{1802.865,1821.351},{1866.328,1885.462},{1929.777,1949.561},{1993.119,2013.553},{2056.422,2077.504},{2119.716,2141.448},{2182.935,2205.317},{2246.261,2269.296},{2309.523,2333.209},{2373.038,2397.381},{2436.146,2461.145},{2499.398,2525.057},{2563.07,2589.39},{2626.482,2653.462},{2689.435,2717.075},{2753.073,2781.382},{2815.911,2844.889},{2879.821,2909.486},{2943.2,2973.535},{3006.237,3037.292},{3068.718,3100.47},{3132.669,3165.259}};
 Double_t AliJFFlucAnalysisReduced::MultBin_pPb_1[][2] = {{30.651,31.125},{42.627,43.263},{54.598,55.399},{66.613,67.581},{78.665,79.802},{90.789,92.098},{102.805,104.286},{114.903,116.569}};
-Double_t (*AliJFFlucAnalysisReduced::pBin[4])[2] = {&CentBin_PbPb_default[0],&CentBin_OO_central[0],&MultBin_PbPb_1[0],&MultBin_pPb_1[0]};
-UInt_t AliJFFlucAnalysisReduced::NBin[4] = {
+Double_t (*AliJFFlucAnalysisReduced::pBin[5])[2] = {&CentBin_PbPb_default[0],&CentBin_OO_central[0],&MultBin_PbPb_1[0],&MultBin_pPb_1[0],&CentBin_UU_central[0]};
+UInt_t AliJFFlucAnalysisReduced::NBin[5] = {
 	sizeof(AliJFFlucAnalysisReduced::CentBin_PbPb_default)/sizeof(AliJFFlucAnalysisReduced::CentBin_PbPb_default[0]),
 	sizeof(AliJFFlucAnalysisReduced::CentBin_OO_central)/sizeof(AliJFFlucAnalysisReduced::CentBin_OO_central[0]),
 	sizeof(AliJFFlucAnalysisReduced::MultBin_PbPb_1)/sizeof(AliJFFlucAnalysisReduced::MultBin_PbPb_1[0]),
-	sizeof(AliJFFlucAnalysisReduced::MultBin_pPb_1)/sizeof(AliJFFlucAnalysisReduced::MultBin_pPb_1[0])
+	sizeof(AliJFFlucAnalysisReduced::MultBin_pPb_1)/sizeof(AliJFFlucAnalysisReduced::MultBin_pPb_1[0]),
+	sizeof(AliJFFlucAnalysisReduced::CentBin_UU_central)/sizeof(AliJFFlucAnalysisReduced::CentBin_UU_central[0])
 };
 
 //________________________________________________________________________
@@ -148,7 +156,7 @@ void AliJFFlucAnalysisReduced::UserCreateOutputObjects(const std::string manager
 	fBin_etaGap .Set("EtaGap","EtaGap","EtaGap:%d", AliJBin::kSingle).SetBin(kEtaGaps);
 
 	//TODO: index with binning the array of pointers
-	if(binning != BINNING_CENT_PbPb && binning != BINNING_CENT_OO)
+	if(!IsCentralityBinning(binning))
 		fHistCentBin.Set("MultBin","MultBin","Cent:%d",AliJBin::kSingle).SetBin(NBin[binning]);
 	else fHistCentBin.Set("CentBin","CentBin","Cent:%d",AliJBin::kSingle).SetBin(NBin[binning]);
 
@@ -245,9 +253,9 @@ inline TComplex SixGap33(const TComplex (*pQq)[AliJFFlucAnalysisReduced::kNH][Al
 void AliJFFlucAnalysisReduced::UserExec(Option_t *) {
 	// find Centrality
 	int trk_number = fInputList->GetEntriesFast();
-	fCBin = (binning != BINNING_CENT_PbPb && binning != BINNING_CENT_OO)?
-		GetBin((double)trk_number,binning):
-		GetBin(fCent,binning); //--- similarly in Task
+	fCBin = IsCentralityBinning(binning)?
+		GetBin(fCent,binning):
+		GetBin((double)trk_number,binning); //--- similarly in Task
 
 	if(fCBin == -1)
 		return;

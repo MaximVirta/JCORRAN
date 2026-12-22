@@ -163,7 +163,7 @@ void AliAnalysisPtVnWeighted::UserExec(Option_t *option) {
       Q3B += TComplex(TMath::Cos(3.*iPhi), TMath::Sin(3.*iPhi));
       Q6B += TComplex(TMath::Cos(6.*iPhi), TMath::Sin(6.*iPhi));
     }
-    if(std::abs(iEta)<0.4){
+    if(std::abs(iEta)<fptSubMin){
       psubMid[0] += 1;
       psubMid[1] += iPt;
       psubMid[2] += iPt*iPt;

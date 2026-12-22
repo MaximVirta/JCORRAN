@@ -62,7 +62,7 @@ class AliAnalysisSPCRun2 {
   void SetEventCentrality(Double_t cent) {fCentrality = cent;}
   Int_t SelectCentrality(Double_t centValue);
   // Edges are the GetBin boundaries, including the upper edge of the last bin.
-  // At most 17 edges (16 bins). Call this before UserCreateOutputObjects.
+  // At most kMaxCentEdges edges. Call this before UserCreateOutputObjects.
   // The default is CentBin_PbPb_default.
   void SetCentralityBinning(const std::vector<double> &edges);
   void SetCentrality(Float_t cen0, Float_t cen1, Float_t cen2, Float_t cen3, Float_t cen4,
@@ -84,6 +84,9 @@ class AliAnalysisSPCRun2 {
   }
 
  private:
+  // UU centrality has 23 bins (24 edges). Keep one spare slot.
+  enum { kMaxCentBins = 24, kMaxCentEdges = kMaxCentBins + 1 };
+
   AliAnalysisSPCRun2(const AliAnalysisSPCRun2& aat);
   AliAnalysisSPCRun2& operator=(const AliAnalysisSPCRun2& aat);
 
@@ -107,25 +110,25 @@ class AliAnalysisSPCRun2 {
   TComplex fQvector[Nharm][Npart];       // All combinations of Q-vectors.
   Int_t fHarmosArray[12][8];        // Array of combinations of harmonics for the SPC.
   
-  TList *fCentralityList[16];       //! Results per centrality bins. Up to 16 possible bins.
+  TList *fCentralityList[kMaxCentBins]; //! Results per centrality bins.
     // Size: [fMaxHarmonic*fMaxCorrelator+1][fMaxCorrelator+1]
     // Can deal with maximum 10 different SPC.
-  TList *fControlHistogramsList[16];  //! List to hold all control histograms for a centrality bin.
-  TList *fFinalResultsList[16];     //! List to hold all histograms with final results.
+  TList *fControlHistogramsList[kMaxCentBins];  //! List to hold all control histograms for a centrality bin.
+  TList *fFinalResultsList[kMaxCentBins];     //! List to hold all histograms with final results.
 
-  TH1F *fCentralityHistogram[16];   //! Centrality of the final tracks.
-  TH1F *fMultHistogram[16];         //! Number of the final tracks per event.
-  TH1F *fPTHistogram[16];           //! Transverse momentum of the final tracks.
-  TH1F *fPhiHistogram[16];          //! Azimuthal angles of the final tracks.
-  TH1F *fEtaHistogram[16];          //! Pseudorapidity of the final tracks.
-  TH1I *fChargeHistogram[16];       //! Electric charge after the track selection.
+  TH1F *fCentralityHistogram[kMaxCentBins];   //! Centrality of the final tracks.
+  TH1F *fMultHistogram[kMaxCentBins];         //! Number of the final tracks per event.
+  TH1F *fPTHistogram[kMaxCentBins];           //! Transverse momentum of the final tracks.
+  TH1F *fPhiHistogram[kMaxCentBins];          //! Azimuthal angles of the final tracks.
+  TH1F *fEtaHistogram[kMaxCentBins];          //! Pseudorapidity of the final tracks.
+  TH1I *fChargeHistogram[kMaxCentBins];       //! Electric charge after the track selection.
 
-  TProfile *fResults[16];           //! Final numerators and denominators.
-  TProfile *fTestProfile[16];
-  TProfile *fResultsAlternativeError[16]; //! 'fResults' with different error options
-  TProfile *fCovResults[16];        //! Storage of the terms needed for the covariance.
-  TProfile *fProfileTPCEta[16];     //! Profile for 2-particle eta gap computation.
-  Float_t fCentralityArray[17];     //! Edges for the centrality division. (0-80% with 5% width).
+  TProfile *fResults[kMaxCentBins];           //! Final numerators and denominators.
+  TProfile *fTestProfile[kMaxCentBins];
+  TProfile *fResultsAlternativeError[kMaxCentBins]; //! 'fResults' with different error options
+  TProfile *fCovResults[kMaxCentBins];        //! Storage of the terms needed for the covariance.
+  TProfile *fProfileTPCEta[kMaxCentBins];     //! Profile for 2-particle eta gap computation.
+  Float_t fCentralityArray[kMaxCentEdges];     //! Edges for the centrality division.
 
   //ClassDef(AliAnalysisSPCRun2, 1); 
 };

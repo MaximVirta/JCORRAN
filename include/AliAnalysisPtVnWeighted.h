@@ -60,6 +60,8 @@ class AliAnalysisPtVnWeighted {
     fptSubMin = ptSubMin;
     fptSubMax = ptSubMax;
   }
+  // Extra |eta| gap between midrapidity C and the A/B inner edges. Default 0.
+  void SetDeltaPtSub(Float_t deltaPtSub) { fDeltaptSub = deltaPtSub; }
 
  private:
   AliAnalysisPtVnWeighted(const AliAnalysisPtVnWeighted& aat);

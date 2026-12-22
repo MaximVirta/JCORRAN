@@ -202,7 +202,7 @@ void AliAnalysisSPCRun2::InitializeArrays()
   }
 
   //Centrality-dependent objects.
-  for (Int_t icent = 0; icent < 16; icent++)
+  for (Int_t icent = 0; icent < kMaxCentBins; icent++)
   {
     // Lists.
     fCentralityList[icent] = NULL;
@@ -231,7 +231,7 @@ void AliAnalysisSPCRun2::BookAndNestAllLists()
 // Book all the lists nested in the base list 'fHistList'.
   TString sMethodName = "void AliAnalysisSPCRun2::BookAndNestAllLists()";
   if (!fHistList) {Fatal(sMethodName.Data(),"fHistList is NULL");}
-  for (Int_t icent = 0; icent < fCentralityBins && icent < 16; icent++)
+  for (Int_t icent = 0; icent < fCentralityBins && icent < kMaxCentBins; icent++)
   {
     // Check if the value of this centrality bin is negative. If yes: break.
     if (fCentralityArray[icent+1] < 0) {
@@ -309,7 +309,7 @@ void AliAnalysisSPCRun2::BookControlHistograms()
 void AliAnalysisSPCRun2::BookFinalResultsHistograms()
 {
 // Book all histograms to hold the final results.
-  for (Int_t icent = 0; icent < fCentralityBins && icent < 16; icent++)
+  for (Int_t icent = 0; icent < fCentralityBins && icent < kMaxCentBins; icent++)
   {
     // Check if the value of this centrality bin is negative. If yes: break.
     if (fCentralityArray[icent+1] < 0) {break;}
@@ -423,8 +423,8 @@ void AliAnalysisSPCRun2::SetCentralityBinning(const std::vector<double> &edges)
     printf("AliAnalysisSPCRun2::SetCentralityBinning: histograms are already booked\n");
     return;
   }
-  if (edges.size() < 2 || edges.size() > 17) {
-    printf("AliAnalysisSPCRun2::SetCentralityBinning: need between 2 and 17 edges\n");
+  if (edges.size() < 2 || edges.size() > kMaxCentEdges) {
+    printf("AliAnalysisSPCRun2::SetCentralityBinning: need between 2 and %d edges\n", kMaxCentEdges);
     return;
   }
   for (size_t i = 1; i < edges.size(); ++i) {
@@ -433,7 +433,7 @@ void AliAnalysisSPCRun2::SetCentralityBinning(const std::vector<double> &edges)
       return;
     }
   }
-  for (Int_t i = 0; i < 17; ++i) fCentralityArray[i] = -1.;
+  for (Int_t i = 0; i < kMaxCentEdges; ++i) fCentralityArray[i] = -1.;
   for (size_t i = 0; i < edges.size(); ++i)
     fCentralityArray[i] = static_cast<Float_t>(edges[i]);
   fCentralityBins = static_cast<Int_t>(edges.size()) - 1;
@@ -443,7 +443,7 @@ Int_t AliAnalysisSPCRun2::SelectCentrality(Double_t centValue)
 {
 // Get the centrality bin corresponding to the given centrality value.
   const Int_t nEdges = fCentralityBins + 1;
-  for (Int_t iCent = 1; iCent < nEdges && iCent < 17; ++iCent) {
+  for (Int_t iCent = 1; iCent < nEdges && iCent < kMaxCentEdges; ++iCent) {
     if (fCentralityArray[iCent] < 0.) return -1;
     if (centValue > fCentralityArray[iCent - 1] && centValue <= fCentralityArray[iCent])
       return iCent - 1;
